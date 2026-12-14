@@ -18,11 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup-app
       - run: npm run lint
 
   test:
@@ -34,11 +30,9 @@ jobs:
         node-version: [22, 24]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup-app
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-      - run: npm ci
       - run: npm run test:coverage
 
       - name: Upload coverage report
@@ -59,13 +53,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Create a build ID
+        id: info
+        uses: ./.github/actions/build-info
+        with:
+          app-name: quickcart
+
       - name: Build the container image (no push yet)
-        run: docker build -t quickcart:ci .
+        run: docker build -t "quickcart:${{ steps.info.outputs.build-id }}" .
 
       - name: Write a job summary
         run: |
           {
-            echo "## QuickCart build"
+            echo "## QuickCart build ${{ steps.info.outputs.build-id }}"
             echo ""
             echo "| Check | Result |"
             echo "| --- | --- |"

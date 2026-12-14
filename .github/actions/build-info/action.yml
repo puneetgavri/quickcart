@@ -1,0 +1,25 @@
+name: Build info
+description: Creates a build ID from the app name, the short commit SHA and today's date.
+
+inputs:
+  app-name:
+    description: Name of the app, for example quickcart
+    required: true
+
+outputs:
+  build-id:
+    description: The build ID, for example quickcart-1a2b3c4-20261215
+    value: ${{ steps.make-id.outputs.build-id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Make the build ID
+      id: make-id
+      shell: bash
+      env:
+        APP_NAME: ${{ inputs.app-name }}
+      run: |
+        BUILD_ID="${APP_NAME}-${GITHUB_SHA::7}-$(date -u +%Y%m%d)"
+        echo "build-id=${BUILD_ID}" >> "$GITHUB_OUTPUT"
+        echo "::notice title=Build info::Build ID is ${BUILD_ID}"
