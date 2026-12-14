@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # The runner attendees register inside their Codespace on Day 2
+  labels:
+    - codespace
