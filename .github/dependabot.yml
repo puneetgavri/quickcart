@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Keep the SHA-pinned actions in our workflows up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Keep the app's npm dependencies up to date.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
