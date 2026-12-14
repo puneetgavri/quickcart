@@ -48,3 +48,8 @@ jobs:
         env:
           NAME: ${{ inputs.name }}
         run: echo "Hello, $NAME!"
+
+      - name: Repo settings
+        env:
+          COMPANY_NAME: ${{ vars.COMPANY_NAME }}
+        run: echo "Company from the repo variable is ${COMPANY_NAME:-not set yet}"

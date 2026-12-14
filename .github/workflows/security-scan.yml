@@ -1,0 +1,14 @@
+name: QuickCart security scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    uses: puneetgavri/platform/.github/workflows/security-scan.yml@v1
