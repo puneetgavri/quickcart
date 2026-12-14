@@ -1,0 +1,50 @@
+name: Hello
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who should we greet?
+        required: true
+        default: QuickCart team
+
+permissions:
+  contents: read
+
+env:
+  COMPANY: QuickCart
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Hello from GitHub Actions!"
+
+      - name: Look around (the kitchen is empty)
+        run: ls -la
+
+      - name: Bring the code in
+        uses: actions/checkout@v7
+
+      - name: Look around again
+        run: ls -la
+
+      - name: Who, what, where
+        env:
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          echo "Triggered by: $ACTOR"
+          echo "Branch:       $BRANCH"
+          echo "Event:        ${{ github.event_name }}"
+          echo "Commit:       ${{ github.sha }}"
+          echo "Runner OS:    ${{ runner.os }}"
+          echo "Company:      $COMPANY"
+
+      - name: Greet by name
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NAME: ${{ inputs.name }}
+        run: echo "Hello, $NAME!"
