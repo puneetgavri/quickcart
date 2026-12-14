@@ -55,7 +55,7 @@ jobs:
 
       - name: Create a build ID
         id: info
-        uses: ./.github/actions/build-info
+        uses: puneetgavri/build-info@v1
         with:
           app-name: quickcart
 
