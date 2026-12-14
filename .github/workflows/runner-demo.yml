@@ -1,0 +1,33 @@
+name: Runner demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  on-github:
+    name: On a GitHub-hosted runner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Where am I?
+        run: |
+          echo "Machine: $(hostname)"
+          echo "User:    $(whoami)"
+          echo "Leftovers from earlier runs:"
+          cat ~/leftover.txt 2>/dev/null || echo "  (none: this machine is brand new)"
+          date >> ~/leftover.txt
+
+  on-my-machine:
+    name: On my self-hosted runner
+    runs-on: [self-hosted, codespace]
+    steps:
+      - name: Where am I?
+        run: |
+          echo "Machine: $(hostname)"
+          echo "User:    $(whoami)"
+          echo "Codespace: ${CODESPACE_NAME:-not a codespace}"
+          echo "Leftovers from earlier runs:"
+          cat ~/leftover.txt 2>/dev/null || echo "  (none yet)"
+          date >> ~/leftover.txt
