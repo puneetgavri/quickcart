@@ -30,9 +30,16 @@ jobs:
         node-version: [22, 24]
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-app
+
+      - name: Set up the app
+        id: setup
+        uses: ./.github/actions/setup-app
         with:
           node-version: ${{ matrix.node-version }}
+
+      - name: Show the exact Node.js version
+        run: echo "Testing on Node.js ${{ steps.setup.outputs.node-version }}"
+
       - run: npm run test:coverage
 
       - name: Upload coverage report
@@ -53,19 +60,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Create a build ID
-        id: info
-        uses: puneetgavri/build-info@v1
-        with:
-          app-name: quickcart
-
       - name: Build the container image (no push yet)
-        run: docker build -t "quickcart:${{ steps.info.outputs.build-id }}" .
+        run: docker build -t quickcart:ci .
 
       - name: Write a job summary
         run: |
           {
-            echo "## QuickCart build ${{ steps.info.outputs.build-id }}"
+            echo "## QuickCart build"
             echo ""
             echo "| Check | Result |"
             echo "| --- | --- |"
