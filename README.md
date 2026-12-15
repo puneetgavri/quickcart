@@ -39,8 +39,7 @@ git push
 | --- | --- |
 | `day1/02-first-workflow` | Section 2: `hello.yml` |
 | `day1/03-ci` | Section 3: `ci.yml` with lint, tests, matrix, cache, artifacts, build |
-| `day1/04-own-action` | Section 4: composite actions `setup-app` and `build-info` |
-| `day1/05-published` | Section 5: `build-info` used as a published action |
+| `day1/04-own-action` | Section 4: the composite action `setup-app` |
 | `day2/06-runner` | Section 6: `runner-demo.yml` for the self-hosted runner |
 | `day2/07-cd` | Section 7: `cd.yml` with image, attestation, staging and production |
 | `day2/08-secure` | Section 8: actions pinned to SHAs, Dependabot, secrets demo |
