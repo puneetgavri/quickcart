@@ -92,7 +92,7 @@ Repo → **Settings** → **Actions** → **General** → **Actions permissions*
 4. In **Allow specified actions and reusable workflows**, paste:
 
 ```text
-docker/*, puneetgavri/*
+puneetgavri/*
 ```
 
 5. **Save**, then re-run **Lint workflows** from the Actions tab: it is now blocked.
