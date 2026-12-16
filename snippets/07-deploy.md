@@ -19,10 +19,10 @@ You type the top of `cd.yml` (name, `on`, `permissions`, `jobs:`) yourself. Then
     permissions:
       contents: read
       packages: write          # push the image to GHCR
-      id-token: write          # get an OIDC token to sign the attestation
-      attestations: write      # store the attestation
+      id-token: write          # get an OIDC token, to sign the image
+      attestations: write      # save the signature
     outputs:
-      image: ${{ steps.ref.outputs.image }}
+      image: ${{ steps.name.outputs.name }}:${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -39,35 +39,22 @@ You type the top of `cd.yml` (name, `on`, `permissions`, `jobs:`) yourself. Then
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Decide the image tags
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ steps.name.outputs.name }}
-          tags: |
-            type=sha,format=long
-            type=raw,value=latest
-
       - name: Build and push the image
         id: push
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: |
+            ${{ steps.name.outputs.name }}:${{ github.sha }}
+            ${{ steps.name.outputs.name }}:latest
 
-      - name: Sign the image with a build provenance attestation
+      - name: Sign the image
         uses: actions/attest@v4
         with:
           subject-name: ${{ steps.name.outputs.name }}
           subject-digest: ${{ steps.push.outputs.digest }}
-          push-to-registry: true
           create-storage-record: false # storage records need an org-owned repo
-
-      - name: Hand the exact image to the deploy jobs
-        id: ref
-        run: echo "image=${{ steps.name.outputs.name }}@${{ steps.push.outputs.digest }}" >> "$GITHUB_OUTPUT"
 ```
 
 ## Steps for the deploy-staging job
@@ -79,29 +66,19 @@ You type the job header (`needs`, `runs-on`, `environment`, `permissions`, `env`
       - name: Log in to GHCR
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
-      - name: Pull the image
-        run: docker pull "$IMAGE"
-
-      - name: Replace the running container
+      - name: Start the new version
         run: |
-          docker rm -f quickcart-staging 2>/dev/null || true
+          docker pull "$IMAGE"
+          docker rm -f quickcart-staging || true   # remove the old version, if any
           docker run -d --name quickcart-staging -p "$PORT:3000" \
             -e APP_ENV=staging -e GIT_SHA="$GITHUB_SHA" "$IMAGE"
 
       - name: Smoke test
-        run: curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors "http://localhost:$PORT/health"
-
-      - name: Work out the app's URL
-        id: url
         run: |
-          if [ -n "${CODESPACE_NAME:-}" ]; then
-            echo "url=https://${CODESPACE_NAME}-${PORT}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" >> "$GITHUB_OUTPUT"
-          else
-            echo "url=http://localhost:${PORT}" >> "$GITHUB_OUTPUT"
-          fi
+          sleep 5
+          curl --fail "http://localhost:$PORT/health"
 ```
 
 ## Verify the signed image

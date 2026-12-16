@@ -81,7 +81,6 @@ Replace each line on the left with the line on the right, in every workflow and 
 | `actions/upload-artifact@v7` | `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2` |
 | `docker/setup-buildx-action@v4` | `docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1` |
 | `docker/login-action@v4` | `docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0` |
-| `docker/metadata-action@v6` | `docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0` |
 | `docker/build-push-action@v7` | `docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0` |
 | `actions/attest@v4` | `actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2` |
 
